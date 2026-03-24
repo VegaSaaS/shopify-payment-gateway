@@ -91,7 +91,7 @@ export async function processPayment(req: PaymentRequest): Promise<PaymentRespon
       body: formData,
     });
 
-    const result = await response.json();
+    const result = (await response.json()) as any;
 
     // 3D secure flow — returns HTML form to redirect user
     if (req.use3D && result.BANK_REQUEST_MESSAGE) {
