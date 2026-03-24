@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Güvenli Ödeme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #111113;
+  --muted: #6b6b7b;
+  --muted2: #9090a0;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --input-bg: #fafafa;
+  --input-focus: #6366f1;
+  --radius: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  font-family: 'Geist', -apple-system, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Order summary */
+.order-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+.secure-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--green);
+  background: var(--green-bg);
+  padding: 3px 9px;
+  border-radius: 5px;
+}
+
+.secure-icon { width: 10px; height: 12px; }
+
+.order-body { padding: 16px 20px; }
+
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.order-row + .order-row { border-top: 1px solid var(--border); }
+
+.order-label { font-size: 13px; color: var(--muted); }
+.order-value { font-size: 13px; font-weight: 500; }
+
+.order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background: #fafafa;
+  border-top: 1px solid var(--border);
+}
+
+.total-label { font-size: 13.5px; font-weight: 600; }
+.total-value { font-size: 20px; font-weight: 600; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+
+/* Card form */
+.form-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-title { font-size: 14px; font-weight: 600; }
+
+.card-brands {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.brand {
+  height: 22px;
+  padding: 0 7px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+.brand.visa { color: #1a1f71; }
+.brand.mc { color: #eb001b; }
+.brand.troy { color: #003087; }
+
+.form-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+input, select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  background: var(--input-bg);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  font-family: 'Geist', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  appearance: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--input-focus);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+  background: var(--surface);
+}
+
+input.card-input {
+  font-family: 'Geist Mono', monospace;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+input::placeholder { color: var(--muted2); }
+
+.input-icon-wrap {
+  position: relative;
+}
+
+.input-icon-wrap input { padding-right: 40px; }
+
+.input-icon {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted2);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* Installment */
+.installment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.inst-option {
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 9px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.1s;
+  background: var(--input-bg);
+  position: relative;
+}
+
+.inst-option:hover { border-color: var(--accent); background: rgba(99,102,241,0.04); }
+.inst-option.selected { border-color: var(--accent); background: rgba(99,102,241,0.07); }
+.inst-option.selected::after {
+  content: '';
+  position: absolute;
+  top: 5px; right: 5px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.inst-count { font-size: 15px; font-weight: 600; color: var(--text); }
+.inst-amount { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-family: 'Geist Mono', monospace; }
+
+/* 3D info */
+.info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--amber-bg);
+  border: 1px solid rgba(217,119,6,0.2);
+  border-radius: 8px;
+}
+
+.info-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--amber);
+}
+
+.info-text { font-size: 12.5px; color: #92400e; line-height: 1.5; }
+.info-text strong { font-weight: 600; }
+
+/* Pay button */
+.pay-btn {
+  width: 100%;
+  height: 48px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Geist', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  letter-spacing: -0.2px;
+}
+
+.pay-btn:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+.pay-btn:active { transform: translateY(0); }
+
+.pay-btn.loading { opacity: 0.7; pointer-events: none; }
+
+/* Footer */
+.footer-badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.footer-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted2);
+  font-weight: 500;
+}
+
+.powered {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted2);
+  padding: 4px 0 2px;
+}
+
+.powered span { color: var(--accent); font-weight: 600; }
+
+/* Card preview */
+.card-preview {
+  height: 130px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 2px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-preview::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+
+.card-preview::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 20px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+
+.card-chip {
+  width: 32px; height: 24px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 4px;
+}
+
+.card-number-preview {
+  font-family: 'Geist Mono', monospace;
+  font-size: 16px;
+  font-weight: 500;
+  color: white;
+  letter-spacing: 2px;
+}
+
+.card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.card-holder-preview { font-size: 12px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; }
+.card-expiry-preview { font-size: 12px; color: rgba(255,255,255,0.7); font-family: 'Geist Mono', monospace; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Kart Önizleme -->
+  <div class="card-preview">
+    <div class="card-chip"></div>
+    <div class="card-number-preview" id="previewNumber">•••• •••• •••• ••••</div>
+    <div class="card-bottom">
+      <div>
+        <div class="card-holder-preview" id="previewName">AD SOYAD</div>
+        <div class="card-expiry-preview" id="previewExpiry">MM / YY</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sipariş Özeti -->
+  <div class="card">
+    <div class="order-header">
+      <span class="order-title">Sipariş Özeti</span>
+      <span class="secure-badge">
+        <svg class="secure-icon" viewBox="0 0 10 12" fill="none">
+          <path d="M5 0L9.5 2v4C9.5 9 5 11.5 5 11.5S.5 9 .5 6V2L5 0Z" fill="currentColor" opacity="0.3" stroke="currentColor" stroke-width="0.8"/>
+          <path d="M3 6l1.5 1.5L7 4" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        SSL Güvenli
+      </span>
+    </div>
+    <div class="order-body">
+      <div class="order-row">
+        <span class="order-label">Ürün</span>
+        <span class="order-value">Premium Paket × 1</span>
+      </div>
+      <div class="order-row">
+        <span class="order-label">Ara Toplam</span>
+        <span class="order-value">₺1.017,80</span>
+      </div>
+      <div class="order-row">
+        <span class="order-label">KDV (%20)</span>
+        <span class="order-value">₺203,56</span>
+      </div>
+    </div>
+    <div class="order-total">
+      <span class="total-label">Toplam</span>
+      <span class="total-value">₺1.221,36</span>
+    </div>
+  </div>
+
+  <!-- Kart Formu -->
+  <div class="card">
+    <div class="form-header">
+      <span class="form-title">Kart Bilgileri</span>
+      <div class="card-brands">
+        <span class="brand visa">VISA</span>
+        <span class="brand mc">MC</span>
+        <span class="brand troy">TROY</span>
+      </div>
+    </div>
+    <div class="form-body">
+
+      <div class="field">
+        <label>Kart Numarası</label>
+        <input class="card-input" id="cardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number">
+      </div>
+
+      <div class="field">
+        <label>Kart Üzerindeki Ad Soyad</label>
+        <input id="cardName" type="text" placeholder="Ad Soyad" autocomplete="cc-name" style="text-transform:uppercase">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Son Kullanma</label>
+          <input id="cardExpiry" type="text" inputmode="numeric" maxlength="5" placeholder="MM / YY" autocomplete="cc-exp">
+        </div>
+        <div class="field">
+          <label>CVV / CVC</label>
+          <div class="input-icon-wrap">
+            <input id="cardCvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••" autocomplete="cc-csc">
+            <span class="input-icon">?</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Taksit Seçimi -->
+      <div class="field">
+        <label>Taksit Seçeneği</label>
+        <div class="installment-grid">
+          <div class="inst-option selected" onclick="selectInstallment(this, 1)">
+            <div class="inst-count">Tek</div>
+            <div class="inst-amount">₺1.221,36</div>
+          </div>
+          <div class="inst-option" onclick="selectInstallment(this, 2)">
+            <div class="inst-count">2×</div>
+            <div class="inst-amount">₺610,68</div>
+          </div>
+          <div class="inst-option" onclick="selectInstallment(this, 3)">
+            <div class="inst-count">3×</div>
+            <div class="inst-amount">₺407,12</div>
+          </div>
+          <div class="inst-option" onclick="selectInstallment(this, 6)">
+            <div class="inst-count">6×</div>
+            <div class="inst-amount">₺203,56</div>
+          </div>
+          <div class="inst-option" onclick="selectInstallment(this, 9)">
+            <div class="inst-count">9×</div>
+            <div class="inst-amount">₺135,71</div>
+          </div>
+          <div class="inst-option" onclick="selectInstallment(this, 12)">
+            <div class="inst-count">12×</div>
+            <div class="inst-amount">₺101,78</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Secure Bilgisi -->
+      <div class="info-box">
+        <svg class="info-icon" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 7v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="8" cy="4.5" r="0.8" fill="currentColor"/>
+        </svg>
+        <div class="info-text">
+          <strong>3D Secure ile güvenli ödeme.</strong> Ödeme sonrası bankanız size doğrulama kodu gönderecektir. Kodu ilgili alana girerek işlemi tamamlayın.
+        </div>
+      </div>
+
+      <button class="pay-btn" id="payBtn" onclick="handlePay()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M13 5H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z" stroke="white" stroke-width="1.3"/>
+          <path d="M2 8h12" stroke="white" stroke-width="1.3"/>
+          <path d="M5 3l-2 2M11 3l2 2" stroke="white" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        ₺1.221,36 Öde
+      </button>
+
+    </div>
+
+    <div class="footer-badges">
+      <span class="footer-badge">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 0L11 2.5v4C11 9.5 6 12 6 12S1 9.5 1 6.5v-4L6 0Z" fill="#16a34a" opacity="0.2" stroke="#16a34a" stroke-width="0.8"/></svg>
+        256-bit SSL
+      </span>
+      <span class="footer-badge">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#6b6b7b" stroke-width="0.8"/><path d="M4 6l1.5 1.5L8 4" stroke="#6b6b7b" stroke-width="1" stroke-linecap="round"/></svg>
+        PCI DSS Uyumlu
+      </span>
+      <span class="footer-badge">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="3" width="10" height="7" rx="1.5" stroke="#6b6b7b" stroke-width="0.8"/><path d="M4 3V2a2 2 0 1 1 4 0v1" stroke="#6b6b7b" stroke-width="0.8"/></svg>
+        3D Secure
+      </span>
+    </div>
+  </div>
+
+  <div class="powered">Güvenli ödeme altyapısı <span>paybridge</span> tarafından sağlanmaktadır</div>
+
+</div>
+
+<script>
+let selectedInstallment = 1;
+
+function selectInstallment(el, count) {
+  document.querySelectorAll('.inst-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedInstallment = count;
+}
+
+// Kart numarası formatla
+document.getElementById('cardNumber').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+  e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+  const display = v.padEnd(16, '•').replace(/(.{4})/g, '$1 ').trim();
+  document.getElementById('previewNumber').textContent = display;
+});
+
+// Ad soyad
+document.getElementById('cardName').addEventListener('input', function(e) {
+  const v = e.target.value.toUpperCase() || 'AD SOYAD';
+  document.getElementById('previewName').textContent = v;
+});
+
+// Son kullanma tarihi
+document.getElementById('cardExpiry').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+  if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+  e.target.value = v;
+  document.getElementById('previewExpiry').textContent = v || 'MM / YY';
+});
+
+// Ödeme butonu
+function handlePay() {
+  const btn = document.getElementById('payBtn');
+  const cardNum = document.getElementById('cardNumber').value.replace(/\s/g, '');
+  const name = document.getElementById('cardName').value;
+  const expiry = document.getElementById('cardExpiry').value;
+  const cvv = document.getElementById('cardCvv').value;
+
+  if (cardNum.length < 16 || !name || expiry.length < 7 || cvv.length < 3) {
+    alert('Lütfen tüm kart bilgilerini eksiksiz girin.');
+    return;
+  }
+
+  btn.classList.add('loading');
+  btn.textContent = 'İşlem yapılıyor...';
+
+  // Gerçek entegrasyonda burası Paynkolay API'ye POST atar
+  setTimeout(() => {
+    btn.textContent = '✓ Yönlendiriliyor...';
+  }, 2000);
+}
+</script>
+
+</body>
+</html>
